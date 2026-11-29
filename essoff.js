@@ -34,10 +34,13 @@ async function savedNear(kind){
   return out.sort((a, b) => a.d - b.d).slice(0, 40);
 }
 const nav = (x, n) => `<a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">Directions</a>`;
+let mode = false, tok = 0; // mode: the person chose "See saved places"
 async function showSaved(why){
   const box = $("#nbList"); if(!box) return;
-  const on = $("#nbKinds .chip.on"), kind = on ? on.dataset.k : "atm", list = await savedNear(kind);
-  const head = `<div class="card" style="border-color:rgba(15,94,99,.4)"><b>📶 ${why}</b><div class="meta">Showing ${esc(KINDS[kind])} saved on your phone.</div></div>`;
+  const my = ++tok, on = $("#nbKinds .chip.on"), kind = on ? on.dataset.k : "atm", list = await savedNear(kind);
+  if(my !== tok) return;
+  const live = navigator.onLine ? `<button class="sec" type="button" data-nblive style="margin-top:8px;min-height:0;padding:6px 12px">🌐 Show live places instead</button>` : "";
+  const head = `<div class="card" data-saved style="border-color:rgba(15,94,99,.4)"><b>📥 ${why}</b><div class="meta">${esc(KINDS[kind])} saved on your phone · ${list.length} found · tap another chip above to switch</div>${live}</div>`;
   box.innerHTML = head + (list.length ? list.map(x => { const n = x.n || KINDS[kind].slice(3);
     return `<div class="card"><h3>${esc(n)}</h3><div class="meta">${x.d} km away${x.h ? " · " + esc(x.h) : ""}</div>
       <div class="row" style="margin:6px 0 0">${nav(x, n)}${x.ph ? `<a class="btn sec" href="tel:${esc(x.ph)}">Call</a>` : ""}</div></div>` }).join("")
@@ -57,13 +60,15 @@ async function drawPanel(){
   p.querySelector("#nbOffSum").textContent = areas.length ? `📥 Offline: ${areas.length} area${areas.length > 1 ? "s" : ""} saved (${n} places)` : "📥 Save for offline use";
   p.querySelector("#nbAreas").innerHTML = areas.map(a => `<div class="ar"><div><b>${esc(a.name)}</b><br><span class="meta">${a.items.length} places · 20 km · ${ago(a.time)}</span></div>
     <button class="sec" type="button" data-nbre="${a.id}">Update</button><button class="sec" type="button" data-nbdel="${a.id}" aria-label="Delete">✕</button></div>`).join("");
+  const see = $("#nbSee"); if(see) see.style.display = areas.length ? "" : "none";
 }
 function addPanel(){
   const v = $("#v-nearby"), kinds = $("#nbKinds"); if(!v || !kinds || $("#nbOff")) return;
   kinds.insertAdjacentHTML("afterend", `<details class="card" id="nbOff"><summary id="nbOffSum">📥 Save for offline use</summary>
     <p class="meta" style="margin-top:6px">Downloads every ATM, hospital, pharmacy, police station, toilet, EV charger, petrol pump, bus stand and railway station within 20 km. Then they show even with no internet.</p>
     <select id="nbWhere"><option value="me">📍 Around me now</option>${YS.placeOptions ? YS.placeOptions() : ""}</select>
-    <button class="pri" type="button" id="nbDl" style="width:100%">Download this area</button><div id="nbAreas"></div></details>`);
+    <button class="pri" type="button" id="nbDl" style="width:100%">Download this area</button><div id="nbAreas"></div></details>
+    <button class="pri" type="button" id="nbSee" style="width:100%;margin:0 0 10px;display:none">👁 See saved places</button>`);
   drawPanel();
 }
 const place = id => (typeof PLACES !== "undefined" ? PLACES : []).find(x => x.id === id);
@@ -72,7 +77,7 @@ document.addEventListener("click", async e => {
   if(t.closest("#nbDl")){
     const b = t.closest("#nbDl"), w = $("#nbWhere").value, p = w === "me" ? null : place(w), me = YS.me();
     if(!navigator.onLine) return toast("Connect to the internet to download");
-    const name = p ? p.n : (me.name || "My location"), lat = p ? p.lat : me.lat, lng = p ? p.lng : me.lng;
+    const raw = p ? p.n : (me.name || "My location"), name = raw[0].toUpperCase() + raw.slice(1), lat = p ? p.lat : me.lat, lng = p ? p.lng : me.lng;
     b.disabled = true; b.textContent = "Downloading… (up to a minute)";
     try{ const a = await download(name, lat, lng); toast(`Saved ${a.items.length} places around ${name}`) }
     catch(err){ toast("Download failed. Try again on a better connection.") }
@@ -85,6 +90,8 @@ document.addEventListener("click", async e => {
     try{ await download(a.name, a.lat, a.lng); toast("Updated " + a.name) }catch(err){ toast("Update failed") }
     drawPanel(); return;
   }
+  if(t.closest("#nbSee")){ mode = true; showSaved("Saved places"); $("#nbList") && $("#nbList").scrollIntoView({behavior: "smooth", block: "start"}); return }
+  if(t.closest("[data-nblive]")){ mode = false; tok++; YS.renderers.nearby(); return }
   const del = t.closest("[data-nbdel]"); if(del){
     if(!confirm("Remove this saved area from your phone?")) return;
     await tx("readwrite", s => s.delete(del.dataset.nbdel)); drawPanel(); return;
@@ -97,12 +104,23 @@ YS.renderers.nearby = () => {
   orig && orig(); addPanel();
   const list = $("#nbList"); if(!list) return;
   if(!list._nbObs){
-    list._nbObs = new MutationObserver(() => { if(/Couldn't load/.test(list.textContent)) showSaved("No internet. Showing saved places.") });
+    list._nbObs = new MutationObserver(() => {
+      if(list.querySelector("[data-saved]")) return;
+      if(mode) showSaved("Saved places");
+      else if(!navigator.onLine) showSaved("You're offline. Showing saved places.");
+      else if(/Couldn't load/.test(list.textContent)) showSaved("No internet. Showing saved places.");
+    });
     list._nbObs.observe(list, {childList: true, subtree: true});
   }
-  if(!navigator.onLine) setTimeout(() => showSaved("You're offline. Showing saved places."), 50);
+  after();
 };
-document.addEventListener("click", e => { if(e.target.closest("#nbKinds .chip") && !navigator.onLine) setTimeout(() => showSaved("You're offline. Showing saved places."), 50) });
+// offline or "See saved" chosen: saved list straight away; online but slow: saved list after 6 s until the live one arrives
+function after(){
+  const list = $("#nbList");
+  if(mode || !navigator.onLine) return setTimeout(() => showSaved(mode ? "Saved places" : "You're offline. Showing saved places."), 50);
+  setTimeout(async () => { if(list && /Finding/.test(list.textContent) && !mode && (await allAreas()).length) showSaved("Internet is slow. Showing saved places for now.") }, 6000);
+}
+document.addEventListener("click", e => { if(e.target.closest("#nbKinds .chip")) after() });
 
 // Petrol pumps button on the map: use saved pumps when offline
 const fb = $("#fuel");
