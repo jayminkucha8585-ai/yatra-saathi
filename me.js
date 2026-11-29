@@ -47,5 +47,5 @@ async function delAccount(u){
   }
 }
 })();
-// load the new profile page, theme switch, dd/mm/yyyy dates, permissions and offline essentials once the page is ready
-addEventListener("DOMContentLoaded", () => ["profile.js", "dates.js", "perms.js", "essoff.js"].forEach(f => { const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s) }));
+// load the new profile page, theme switch, dd/mm/yyyy dates, permissions, offline essentials and along-my-route once the page is ready
+addEventListener("DOMContentLoaded", () => ["profile.js", "dates.js", "perms.js", "essoff.js", "route.js"].forEach(f => { const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s) }));
