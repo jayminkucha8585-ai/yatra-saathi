@@ -21,7 +21,7 @@ const STAGES = [
     ["🗣️", "Speak the local language", "Translate and learn useful phrases", "translate"]]],
   ["Stay safe, always", [
     ["🆘", "SOS & emergency", "One tap to call for help and send your location", "sos"],
-    ["📡", "Share live location", "Let family follow your trip until you arrive", "watch"]]]
+    ["📡", "Share live location", "Let family follow your trip until you arrive", "live"]]]
 ];
 const exists = id => !!document.getElementById("v-" + id);
 
@@ -49,9 +49,11 @@ css.textContent = `
 #v-journey .jy-tx{flex:1;display:flex;flex-direction:column;gap:2px}#v-journey .jy-tx b{font-size:15.5px}#v-journey .jy-tx small{font-size:12.5px;opacity:.7;line-height:1.3}
 #v-journey .jy-go{font-size:24px;opacity:.4}
 html.dark #v-journey .jy-step,[data-theme=dark] #v-journey .jy-step{border-color:rgba(255,255,255,.1)}
-@media (prefers-color-scheme:dark){#v-journey .jy-step{border-color:rgba(255,255,255,.1)}}`;
+@media (prefers-color-scheme:dark){#v-journey .jy-step{border-color:rgba(255,255,255,.1)}}
+#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"]){display:none!important}`;
 document.head.appendChild(css);
 
+// home keys already on the Trip page are hidden above, so each feature has one key
 // the Trips button in the bottom menu now opens My trip
 const btn = $('nav button[data-v="routes"]');
 if(btn){
