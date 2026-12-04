@@ -129,3 +129,10 @@ button.add,button.mini{background:none;color:inherit;padding:6px 0;font-weight:7
 header>div{min-width:0}#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .back:not(.on)+div h1::after{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px!important}
 header h1{font-size:24px!important;line-height:1.15}
+
+/* hide old Home keys, extra Settings rows and the bottom bar until the new layout is ready, so nothing flashes on open */
+#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"],[data-act="fuel"],[data-act="india"],[data-open="gallery"]){display:none!important}
+#v-me .menu > :not([data-open="licence"]){display:none!important}
+html:not(.ys-nav) nav{opacity:0;animation:ysNavIn .2s 3s forwards}
+html.ys-nav nav{transition:opacity .2s}
+@keyframes ysNavIn{to{opacity:1}}
