@@ -16,15 +16,18 @@ nav.bn button,nav.bn button[aria-current=page]{background:none!important;box-sha
 nav.bn button svg{transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 nav.bn button[aria-current=page] svg{opacity:0;transform:translateY(-14px) scale(.6)}
 nav.bn button[aria-current=page]{color:var(--tta,var(--sea,#0F5E63))!important;font-weight:700}
-nav.bn .bn-ball{position:absolute;z-index:3;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#fff;
+nav.bn .bn-ball{position:absolute;z-index:3;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#fff;
  background:linear-gradient(150deg,color-mix(in srgb,var(--tta,var(--sea,#0F5E63)) 78%,#fff),var(--tta,var(--sea,#0F5E63)));border:1.5px solid rgba(255,255,255,.55);
  box-shadow:inset 0 2px 2px rgba(255,255,255,.4),0 8px 18px rgba(15,94,99,.32);will-change:transform;transition:opacity .25s}
-nav.bn .bn-ball svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .15s}
+nav.bn .bn-ball svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .15s}
 nav.bn .bn-ball.swap svg{transform:scale(.4);opacity:0}
-@media (prefers-reduced-motion:reduce){nav.bn button svg,nav.bn .bn-ball svg{transition:none}}`;
+@media (prefers-reduced-motion:reduce){nav.bn button svg,nav.bn .bn-ball svg{transition:none}}
+#v-home .tiles i{background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(255,255,255,.3))!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 4px 10px rgba(29,36,51,.09)!important}
+#v-home .tiles i::before{left:8px!important;right:8px!important;height:34%!important;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))!important}
+@media(prefers-color-scheme:dark){#v-home .tiles i{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.04))!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.25)!important}#v-home .tiles i::before{background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,0))!important}}`;
 document.head.appendChild(css);
 
-const R = 26, HW = 50, DEPTH = 34, BALL = 26;   // corner radius, half-width of the dip, dip depth, circle radius
+const R = 26, HW = 38, DEPTH = 26, BALL = 20;   // corner radius, half-width of the dip, dip depth, circle radius
 let W = 0, H = 0, x = -1, depth = 0, raf = 0, from = null, to = null, t0 = 0, cur = null;
 const corner = (d) => d >= R ? 0 : R - Math.sqrt(Math.max(0, R * R - (R - d) * (R - d)));
 const dip = (px) => { const u = (px - x) / HW; return Math.abs(u) >= 1 ? 0 : depth * Math.pow(Math.cos(u * Math.PI / 2), 2) };
