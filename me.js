@@ -47,5 +47,5 @@ async function delAccount(u){
   }
 }
 })();
-// load the new profile page, theme switch, dd/mm/yyyy dates, permissions, offline essentials, along-my-route, app insights, trip themes, weather scenes, faster loading and train/bus timetables once the page is ready
-addEventListener("DOMContentLoaded", () => ["fast.js", "profile.js", "dates.js", "perms.js", "essoff.js", "route.js", "stats.js", "tripthemes.js", "scenes.js", "transit.js"].forEach(f => { const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s) }));
+// load the new profile page, theme switch, dd/mm/yyyy dates, permissions, offline essentials, along-my-route, app insights, trip themes, weather scenes, faster loading, train/bus timetables and gallery/music/more nearby types once the page is ready
+addEventListener("DOMContentLoaded", () => ["fast.js", "profile.js", "dates.js", "perms.js", "essoff.js", "route.js", "stats.js", "tripthemes.js", "scenes.js", "transit.js", "explore.js"].forEach(f => { const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s) }));
