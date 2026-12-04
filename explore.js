@@ -16,7 +16,8 @@ css.textContent = `
 #v-gallery .seg{margin-bottom:8px}
 .gpin-grid{columns:2;column-gap:8px}@media(min-width:700px){.gpin-grid{columns:3}}
 #v-gallery .gpin{break-inside:avoid;margin:0 0 8px;border-radius:16px;overflow:hidden;position:relative;background:rgba(127,127,127,.15);display:block;width:100%;cursor:pointer;transform:none}
-#v-gallery .gpin img{width:100%;display:block;height:auto}
+#v-gallery .gpin img{width:100%;display:block;height:auto;opacity:0;transition:opacity .3s}#v-gallery .gpin.ok img{opacity:1}
+#v-gallery .gpin:not(.ok){background:linear-gradient(100deg,rgba(127,127,127,.18) 40%,rgba(127,127,127,.32) 50%,rgba(127,127,127,.18) 60%);background-size:200% 100%;animation:gshim 1.2s linear infinite}@keyframes gshim{to{background-position:-200% 0}}
 #v-gallery .gpin span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:11.5px;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.65));line-height:1.25}
 #v-gallery .gpin i{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.88);color:#b3261e;font-style:normal;display:grid;place-items:center;font-size:16px}
 .gl-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.gl-chips::-webkit-scrollbar{display:none}
@@ -174,6 +175,7 @@ YS.openLive = raw => {
 // =============================== 3. Gallery (Pinterest-style photos) & Music by place ===============================
 $("main").insertAdjacentHTML("beforeend", `<section class="view" id="v-gallery"></section>`);
 TITLES.gallery = "Gallery & music";
+if(!document.querySelector('link[href="https://upload.wikimedia.org"]')) document.head.insertAdjacentHTML("beforeend", '<link rel="preconnect" href="https://upload.wikimedia.org"><link rel="preconnect" href="https://commons.wikimedia.org">');
 const tiles = $("#v-home .tiles"), after = tiles && (tiles.querySelector('[data-open="transit"]') || tiles.querySelector('[data-open="route"]'));
 const tileHtml = `<button type="button" data-open="gallery"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><path d="M5 21a2 2 0 1 0 0-.1M9 19.5V15l2-.6"/></svg></i>Gallery & music</button>`;
 if(after) after.insertAdjacentHTML("afterend", tileHtml); else if(tiles) tiles.insertAdjacentHTML("beforeend", tileHtml);
@@ -207,10 +209,9 @@ const STATE = {
   "Puducherry": ["Tamil", ["Tamil folk"]], "Delhi": ["Hindi", ["Qawwali", "Sufi songs", "Hindustani classical"]],
   "Andaman and Nicobar": ["Hindi", ["Andaman songs"]], "Lakshadweep": ["Malayalam", ["Lakshadweep folk songs"]], "Chandigarh": ["Punjabi", ["Punjabi folk"]],
   "Dadra and Nagar Haveli and Daman and Diu": ["Gujarati", ["Gujarati folk"]]};
-const LANGS = ["Hindi", "English", "Gujarati", "Marathi", "Bengali", "Tamil", "Telugu", "Kannada", "Malayalam", "Punjabi", "Odia", "Assamese", "Urdu", "Rajasthani", "Bhojpuri",
-  "Konkani", "Kashmiri", "Maithili", "Manipuri", "Nepali", "Santali", "Sindhi", "Dogri", "Sanskrit", "Bodo"];
-const APPS = [["YouTube", q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`], ["YT Music", q => `https://music.youtube.com/search?q=${encodeURIComponent(q)}`],
-  ["Spotify", q => `https://open.spotify.com/search/${encodeURIComponent(q)}`], ["JioSaavn", q => `https://www.jiosaavn.com/search/${encodeURIComponent(q)}`]];
+const LANGS = ["Hindi", "Gujarati", "Marathi", "Bengali", "Tamil", "Telugu", "Kannada", "Malayalam", "Punjabi", "Odia", "Assamese", "Urdu", "Rajasthani", "Bhojpuri",
+  "Konkani", "Kashmiri", "Nepali", "Sanskrit", "English"];
+const MOODS = [["", "🎵 All"], ["bollywood|film|filmi", "🎬 Film songs"], ["devotional|bhajan|bhakti|kirtan|aarti|spiritual|gurbani|religious", "🙏 Bhajan"], ["folk|garba|lok", "🪘 Folk"], ["classical|carnatic|hindustani", "🎻 Classical"], ["retro|old|evergreen|60s|70s|80s|90s|gold", "📻 Old hits"], ["news", "📰 News"]];
 const PCAT = [["", "✨ All"], ["temple", "🛕 Temples"], ["landscape", "🏞️ Nature"], ["festival", "🎉 Festivals"], ["food", "🍛 Food"], ["architecture", "🏛️ Architecture"],
   ["wildlife", "🐾 Wildlife"], ["market", "🛍️ Street life"], ["sunset", "🌅 Sunsets"], ["night", "🌃 Night"]];
 let gTab = "photos", at = null, pcat = "", pics = [], off = 0, more = true, busyP = false, gTok = 0, mLang = "";
@@ -231,7 +232,7 @@ async function morePics(){
   const grid = $("#glGrid"); if(!off) grid.innerHTML = `<div class="empty" style="column-span:all">Loading photos near ${esc(at.name)}…</div>`;
   try{
     const s = `nearcoord:30km,${at.lat},${at.lng} filetype:bitmap ${pcat}`.trim();
-    const j = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&gsroffset=${off}&gsrsearch=${encodeURIComponent(s)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=400&iiextmetadatafilter=Artist|ObjectName|LicenseShortName`);
+    const j = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=${off ? 24 : 14}&gsroffset=${off}&gsrsearch=${encodeURIComponent(s)}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=330&iiextmetadatafilter=Artist|ObjectName|LicenseShortName`);
     if(tok !== gTok) return;
     const list = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index).map(pg => { const i = pg.imageinfo && pg.imageinfo[0]; if(!i || !i.thumburl || !YS.okImg(i.thumburl)) return null;
       const m = i.extmetadata || {}; return {id: pg.pageid, img: i.thumburl, w: i.thumbwidth, h: i.thumbheight, page: i.descriptionurl,
@@ -244,22 +245,93 @@ async function morePics(){
   }catch(e){ if(!pics.length) grid.innerHTML = `<div class="empty" style="column-span:all">Couldn't load photos. Check your internet.</div>`; more = false }
   busyP = false; const s = $("#glSentinel"); if(s) s.hidden = !more;
 }
-const pinHtml = (p, i, saved) => `<div role="button" tabindex="0" class="gpin" data-pin="${i}"${saved ? ' data-saved="1"' : ""}><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"${p.w ? ` width="${p.w}" height="${p.h}"` : ""}>
+const pinHtml = (p, i, saved) => `<div role="button" tabindex="0" class="gpin" data-pin="${i}"${saved ? ' data-saved="1"' : ""}><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="this.parentNode.remove()"${p.w ? ` width="${p.w}" height="${p.h}"` : ""}>
   <i data-heart="${i}">${pins().some(x => x.id === p.id) ? "♥" : "♡"}</i><span>${esc(p.name.slice(0, 60))}</span></div>`;
 const startPics = () => { gTok++; pics = []; off = 0; more = true; busyP = false; morePics() };
 
+// ---------- in-app radio: live Indian stations by language, played right here ----------
+const RB = ["https://de1.api.radio-browser.info", "https://de2.api.radio-browser.info", "https://fi1.api.radio-browser.info"];
+let allSt = null, mMood = "";
+async function stations(){
+  if(allSt) return allSt;
+  const c = store.get("radioList", null); if(c && Date.now() - c.t < 3 * 864e5) return allSt = c.d;
+  for(const h of RB){
+    try{
+      const r = await fetch(`${h}/json/stations/search?countrycode=IN&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=600`);
+      if(!r.ok) continue;
+      const d = (await r.json()).map(x => ({id: x.stationuuid, n: x.name.trim(), u: x.url_resolved || x.url, lang: (x.language || "").toLowerCase(), tags: (x.tags || "").toLowerCase(),
+        img: /^https:/.test(x.favicon || "") ? x.favicon : "", st: x.state || "", hls: x.hls})).filter(x => /^https:/.test(x.u) && x.n);
+      store.set("radioList", {t: Date.now(), d}); return allSt = d;
+    }catch(e){}
+  }
+  throw new Error("no radio");
+}
+const fits = (x, lang, mood) => {
+  const L = lang.toLowerCase(), all = `${x.lang} ${x.tags} ${x.n.toLowerCase()}`;
+  const okL = L === "hindi" ? /hindi|bollywood/.test(all) || (!x.lang && !/tamil|telugu|malayalam|kannada|bengali|marathi|gujarati|punjabi/.test(all)) : all.includes(L) || (L === "odia" && /oriya|odia/.test(all)) || (L === "rajasthani" && /rajasthan/.test(all));
+  return okL && (!mood || new RegExp(mood).test(all));
+};
+// one player for the whole app, with a small bar above the bottom menu
+const au = new Audio(); au.preload = "none";
+let now = null;
+const IC = {play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', x: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+document.body.insertAdjacentHTML("beforeend", `<div id="ysPlayer" hidden><span class="ph">📻</span><div><b></b><span>Live radio</span></div><button type="button" id="ypPlay" aria-label="Play or pause">${IC.pause}</button><button type="button" id="ypStop" aria-label="Stop">${IC.x}</button></div>`);
+const pcss = document.createElement("style");
+pcss.textContent = `#ysPlayer{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;
+background:rgba(19,112,122,.96);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}#ysPlayer[hidden]{display:none}
+#ysPlayer .ph{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.2) center/cover no-repeat;display:grid;place-items:center;font-size:20px;flex:none}#ysPlayer .ph.im{font-size:0}
+body.ys-playing main{padding-bottom:76px}#ysPlayer div{flex:1;min-width:0}
+#ysPlayer b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}#ysPlayer span{font-size:12px;opacity:.85}
+#ysPlayer button{min-height:0;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.2)!important;color:#fff!important;border:0!important;font-size:16px;box-shadow:none!important}
+.rd-card{display:flex;align-items:center;gap:10px}.rd-card img,.rd-card .ph{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;background:linear-gradient(135deg,#13707a,#2e8fa3);display:grid;place-items:center;color:#fff;font-size:22px}
+.rd-card div{flex:1;min-width:0}.rd-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-card button{min-height:0;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:17px;flex:none}.rd-card.on{outline:2px solid #13707a}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-left:4px}.eq i{width:3px;background:currentColor;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}`;
+document.head.appendChild(pcss);
+const bar = $("#ysPlayer");
+const paint = () => {
+  document.body.classList.toggle("ys-playing", !!now);
+  if(!now){ bar.hidden = true; document.querySelectorAll(".rd-card").forEach(c => { c.classList.remove("on"); const b = c.querySelector("button"); if(b) b.innerHTML = IC.play }); return }
+  bar.hidden = false; bar.querySelector("b").textContent = now.n; const ph = bar.querySelector(".ph"); ph.style.backgroundImage = now.img ? `url("${now.img}")` : ""; ph.classList.toggle("im", !!now.img);
+  bar.querySelector(":scope > div > span").textContent = au.paused ? "Paused" : (au.readyState < 3 ? "Connecting…" : "Live radio · " + (now.lang || "India"));
+  $("#ypPlay").innerHTML = au.paused ? IC.play : IC.pause;
+  document.querySelectorAll(".rd-card").forEach(c => { const on = c.dataset.rid === now.id; c.classList.toggle("on", on); const b = c.querySelector("button"); if(b) b.innerHTML = on && !au.paused ? IC.pause : IC.play });
+};
+["play", "pause", "playing", "waiting", "canplay"].forEach(ev => au.addEventListener(ev, paint));
+au.addEventListener("error", () => { if(now){ toast("This station isn't working right now. Try another one."); now = null; paint() } });
+const play = st => {
+  if(now && now.id === st.id){ au.paused ? au.play().catch(() => {}) : au.pause(); return }
+  now = st; au.src = st.u; au.play().catch(() => toast("Couldn't start this station. Try another one.")); paint();
+  if("mediaSession" in navigator){ navigator.mediaSession.metadata = new MediaMetadata({title: st.n, artist: "Yatra Saathi radio", artwork: st.img ? [{src: st.img, sizes: "256x256"}] : []});
+    navigator.mediaSession.setActionHandler("pause", () => au.pause()); navigator.mediaSession.setActionHandler("play", () => au.play()); }
+};
+$("#ypPlay").onclick = () => { if(now) au.paused ? au.play().catch(() => {}) : au.pause() };
+$("#ypStop").onclick = () => { au.pause(); au.removeAttribute("src"); au.load(); now = null; paint() };
+YS.radio = {play, stop: () => $("#ypStop").click()};
+
+let shown = [];
 const musicHtml = () => {
   const st = STATE[at && at.state] || null, lang = mLang || (st ? st[0] : "Hindi"), place = at ? (at.city || at.name) : "India";
-  const rows = [];
-  if(st) st[1].forEach(s => rows.push([s, `${s} songs`]));
-  rows.push([`Songs about ${place}`, `${place} songs ${lang}`], [`${lang} folk songs`, `${lang} folk songs`], [`${lang} devotional / bhajan`, `${lang} bhajan devotional songs`],
-    [`${lang} travel songs`, `${lang} travel road trip songs`], [`Latest ${lang} hits`, `latest ${lang} songs`]);
-  return `<div class="card"><b>🎵 Music of ${esc(place)}${at && at.state ? `, ${esc(at.state)}` : ""}</b><div class="meta">Local language: ${esc(st ? st[0] : "—")}. Pick any language below.</div>
-    <div class="mu-lang">${[...new Set([st && st[0], ...LANGS].filter(Boolean))].map(l => `<button type="button" class="${l === lang ? "pri" : "sec"}" data-mlang="${esc(l)}">${esc(l)}</button>`).join("")}</div></div>
-    ${rows.map(r => `<div class="card mu-card"><div><b>${esc(r[0])}</b><div class="meta">${esc(lang)}</div></div>
-      <div class="row">${APPS.map(a => `<a class="btn sec" href="${esc(a[1](r[1]))}" target="_blank" rel="noopener">${a[0]}</a>`).join("")}</div></div>`).join("")}
-    <p class="note">Songs play in YouTube, YouTube Music, Spotify or JioSaavn, where the artists are paid. The app only searches for you.</p>`;
+  return `<div class="card"><b>🎵 Music of ${esc(place)}${at && at.state ? `, ${esc(at.state)}` : ""}</b><div class="meta">Live radio plays right here in the app. Pick a language${st ? ` (local: ${esc(st[0])})` : ""}.</div>
+    <div class="mu-lang">${[...new Set([st && st[0], ...LANGS].filter(Boolean))].map(l => `<button type="button" class="${l === lang ? "pri" : "sec"}" data-mlang="${esc(l)}">${esc(l)}</button>`).join("")}</div>
+    <div class="gl-chips">${MOODS.map(m => `<button type="button" class="${m[0] === mMood ? "pri" : "sec"}" data-mood="${m[0]}">${m[1]}</button>`).join("")}</div></div>
+    <div id="rdList"><div class="empty">Loading ${esc(lang)} radio…</div></div>
+    <p class="note">Live stations from the free Radio Browser directory. Music keeps playing while you use the rest of the app.</p>`;
 };
+async function fillRadio(){
+  const box = $("#rdList"); if(!box) return;
+  const st = STATE[at && at.state] || null, lang = mLang || (st ? st[0] : "Hindi");
+  try{
+    const all = await stations(); if(!$("#rdList")) return;
+    shown = all.filter(x => fits(x, lang, mMood)).sort((a, b) => (a.hls - b.hls)).slice(0, 40);
+    box.innerHTML = shown.length ? shown.map((x, i) => `<div class="card rd-card" data-rid="${esc(x.id)}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>📻</span>'">` : `<span class="ph">📻</span>`}
+      <div><b>${esc(x.n)}</b><div class="meta">${esc([x.lang && x.lang.split(",").slice(0, 2).join(", "), x.st].filter(Boolean).join(" · ") || "Live")}</div></div>
+      <button class="pri" type="button" data-rplay="${i}" aria-label="Play ${esc(x.n)}">${IC.play}</button></div>`).join("")
+      : `<div class="empty">No ${esc(lang)} stations${mMood ? " of this type" : ""} found right now. Try 🎵 All or another language.</div>`;
+    paint();
+  }catch(e){ box.innerHTML = `<div class="empty">Couldn't load radio. Check your internet.</div>` }
+}
 
 function drawG(){
   const el = $("#v-gallery");
@@ -273,7 +345,7 @@ function drawG(){
       <div class="gpin-grid" id="glGrid"></div><div id="glSentinel" class="empty">Loading more…</div><p class="note">Photos: Wikimedia Commons, by the photographers named on each photo.</p>`;
     if(at) startPics();
     const s = $("#glSentinel"); if(window.IntersectionObserver){ new IntersectionObserver(es => { if(es[0].isIntersecting) morePics() }, {rootMargin: "600px"}).observe(s) }
-  } else if(gTab === "music"){ body.innerHTML = at ? musicHtml() : `<div class="empty">Finding where you are…</div>` }
+  } else if(gTab === "music"){ body.innerHTML = at ? musicHtml() : `<div class="empty">Finding where you are…</div>`; if(at) fillRadio() }
   else { const p = pins(); body.innerHTML = p.length ? `<div class="gpin-grid">${p.map((x, i) => pinHtml(x, i, true)).join("")}</div>` : `<div class="empty">Tap ♡ on any photo to save it here.</div>` }
 }
 async function go(q){
@@ -294,7 +366,9 @@ document.addEventListener("click", e => {
   const sg = t.closest("[data-g]"); if(sg){ gTab = sg.dataset.g; drawG(); return }
   if(t.closest("#glMe")){ go(""); return }
   const pc = t.closest("[data-pc]"); if(pc){ pcat = pc.dataset.pc; $("#glCats").querySelectorAll("button").forEach(b => b.className = b === pc ? "pri" : "sec"); startPics(); return }
-  const ml = t.closest("[data-mlang]"); if(ml){ mLang = ml.dataset.mlang; $("#glBody").innerHTML = musicHtml(); return }
+  const ml = t.closest("[data-mlang]"); if(ml){ mLang = ml.dataset.mlang; $("#glBody").innerHTML = musicHtml(); fillRadio(); return }
+  const mo = t.closest("[data-mood]"); if(mo){ mMood = mo.dataset.mood; $("#glBody").innerHTML = musicHtml(); fillRadio(); return }
+  const rp = t.closest("[data-rplay]"); if(rp){ const x = shown[+rp.dataset.rplay]; if(x) play(x); return }
   const h = t.closest("[data-heart]"); if(h){ e.preventDefault(); const b = h.closest(".gpin"), src = b.dataset.saved ? pins() : pics, p = src[+h.dataset.heart]; if(!p) return;
     toggle(p); if(b.dataset.saved) drawG(); else h.textContent = pins().some(x => x.id === p.id) ? "♥" : "♡"; return }
   const pn = t.closest("[data-pin]"); if(pn){ const p = (pn.dataset.saved ? pins() : pics)[+pn.dataset.pin]; if(p) bigPin(p) }
