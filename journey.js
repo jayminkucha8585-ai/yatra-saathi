@@ -50,7 +50,9 @@ css.textContent = `
 #v-journey .jy-go{font-size:24px;opacity:.4}
 html.dark #v-journey .jy-step,[data-theme=dark] #v-journey .jy-step{border-color:rgba(255,255,255,.1)}
 @media (prefers-color-scheme:dark){#v-journey .jy-step{border-color:rgba(255,255,255,.1)}}
-#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"],[data-act="fuel"],[data-act="india"],[data-open="gallery"]){display:none!important}`;
+#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"],[data-act="fuel"],[data-act="india"],[data-open="gallery"]){display:none!important}
+#v-me .menu > :not([data-open="licence"]){display:none!important}
+`;
 document.head.appendChild(css);
 
 // home keys already on the Trip page are hidden above, so each feature has one key
@@ -83,6 +85,8 @@ if(nav && $("#v-gallery") && !nav.querySelector('[data-v="gallery"]')){
   mb.onclick = () => YS.show("gallery");
   nav.insertBefore(mb, prof || null);
 }
+// the bottom bar now has its final buttons: show it
+setTimeout(() => document.documentElement.classList.add("ys-nav"), 60);
 
 render();
 })();
