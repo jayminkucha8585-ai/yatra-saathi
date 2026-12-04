@@ -50,7 +50,7 @@ css.textContent = `
 #v-journey .jy-go{font-size:24px;opacity:.4}
 html.dark #v-journey .jy-step,[data-theme=dark] #v-journey .jy-step{border-color:rgba(255,255,255,.1)}
 @media (prefers-color-scheme:dark){#v-journey .jy-step{border-color:rgba(255,255,255,.1)}}
-#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"]){display:none!important}`;
+#v-home .tiles > :is([data-open="weather"],[data-open="translate"],[data-open="guide"],[data-open="photos"],[data-open="route"],[data-open="transit"],[data-open="live"],[data-act="fuel"],[data-act="india"],[data-open="gallery"]){display:none!important}`;
 document.head.appendChild(css);
 
 // home keys already on the Trip page are hidden above, so each feature has one key
@@ -72,6 +72,17 @@ document.addEventListener("click", e => {
 }, true);
 const oldBack = back.onclick;
 back.onclick = e => { if(fromJourney){ fromJourney = false; YS.show("journey") } else if(oldBack) oldBack.call(back, e) };
+
+// Media: Gallery & music gets its own button in the bottom menu, before Profile
+if(!MAIN.includes("gallery")) MAIN.push("gallery");
+TITLES.gallery = "Media";
+const nav = $("nav div"), prof = nav && nav.querySelector('[data-v="me"]');
+if(nav && $("#v-gallery") && !nav.querySelector('[data-v="gallery"]')){
+  const mb = document.createElement("button"); mb.type = "button"; mb.dataset.v = "gallery"; mb.setAttribute("aria-label", "Media: gallery and music");
+  mb.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9v6l5-3z"/></svg>Media';
+  mb.onclick = () => YS.show("gallery");
+  nav.insertBefore(mb, prof || null);
+}
 
 render();
 })();
