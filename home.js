@@ -87,9 +87,11 @@ document.addEventListener("click", e => { const b = e.target.closest("nav [data-
 // pages added later (like Media) open once everything has loaded
 addEventListener("load", () => { const v = document.getElementById("v-" + late); if(late !== sp && PAGES.includes(late) && v && !v.classList.contains("on")){ YS.last = late; YS.show(late) } });
 })();
-// trip search: no dates in the past, and a − / + travellers stepper
+// trip search: no dates in the past, a − / + travellers stepper, and the offline kit
 (() => {
-const {$} = YS, d = $("#hDate"), t = $("#hPpl"); if(!d || !t) return;
+const {$} = YS, d = $("#hDate"), t = $("#hPpl");
+document.body.append(Object.assign(document.createElement("script"), {src: "offkit.js"}));
+if(!d || !t) return;
 document.head.insertAdjacentHTML("beforeend", `<style id="hSearchCss">
 /* Home trip search: one clean route card */
 #v-home .search{padding:14px!important;gap:12px;border-radius:26px!important}
@@ -112,7 +114,7 @@ document.head.insertAdjacentHTML("beforeend", `<style id="hSearchCss">
 #hFind .row{position:relative;display:block;margin:6px 0 0!important}
 #v-home #hFind input{min-height:44px!important;padding:0 82px 0 38px!important;border-radius:14px!important;border:1.5px solid var(--line)!important;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96A0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 12px 50%/18px no-repeat!important;font:500 15px "Hind Vadodara",system-ui,sans-serif!important}
 #hFind input::placeholder{color:var(--mute);opacity:.8;font-weight:400}
-#v-home #hFind button{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 16px;border-radius:10px!important;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;background:var(--sea)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+#v-home #hFind button{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 16px;border-radius:10px!important;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;background:transparent!important;color:var(--ink)!important;border:1.5px solid rgba(128,140,150,.55)!important;box-shadow:none!important}
 /* date and a − 2 + travellers stepper */
 #v-home .stepper{display:flex;align-items:center;gap:6px;margin-top:2px}
 #v-home .stepper input{text-align:center;min-width:0;flex:1;-moz-appearance:textfield}
@@ -120,7 +122,10 @@ document.head.insertAdjacentHTML("beforeend", `<style id="hSearchCss">
 #v-home .stp{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font:600 20px/1 system-ui,sans-serif;color:var(--sea);background:rgba(128,140,150,.16)!important;border:0!important;box-shadow:none!important}
 #hDate::-webkit-calendar-picker-indicator{opacity:.6}
 @media(prefers-color-scheme:dark){#v-home .fld input,#v-home .fld select,#hDate{color-scheme:dark}#v-home .stp{color:#7FC9C2}}
-#hGo{min-height:54px;border-radius:18px!important;font-size:17px;letter-spacing:.06em}
+#hGo{min-height:54px;border-radius:18px!important;font-size:17px;letter-spacing:.06em;background:transparent!important;color:var(--ink)!important;border:1.5px solid rgba(128,140,150,.55)!important;box-shadow:none!important}
+#hGo::after{content:"  →"}
+/* see-through trip arrow */
+#tripHome .go{background:transparent!important;color:inherit!important;border:2px solid currentColor!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>`);
 const day = n => { const x = new Date(Date.now() + n*864e5); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0") };
 d.min = day(0); if(!d.value || d.value < d.min) d.value = day(2);
