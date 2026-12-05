@@ -75,5 +75,15 @@ const op = e.target.closest("[data-open]");
 if(op && !MAIN.includes(op.dataset.open)) $$("nav button").forEach(b => b.dataset.v === YS.last ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
 });
 $("#back").onclick = () => YS.show(YS.last || "home");
-YS.show("home"); YS.paintPhotos && YS.paintPhotos($("#v-home"));
+// after a refresh, stay on the same main page (a fresh app open still starts on Home)
+const PAGES = ["home","places","stays","routes","gallery","me"];
+const keep = p => { if(PAGES.includes(p)) try{ sessionStorage.setItem("ys-page", p) }catch(e){} };
+let sp = null; try{ sp = sessionStorage.getItem("ys-page") }catch(e){}
+const late = sp;
+if(!PAGES.includes(sp) || !document.getElementById("v-" + sp)) sp = "home";
+YS.last = sp; YS.show(sp); YS.paintPhotos && YS.paintPhotos($("#v-home"));
+const sh = YS.show; YS.show = function(p){ keep(p); return sh.apply(this, arguments) };
+document.addEventListener("click", e => { const b = e.target.closest("nav [data-v]"); if(b) keep(b.dataset.v) }, true);
+// pages added later (like Media) open once everything has loaded
+addEventListener("load", () => { const v = document.getElementById("v-" + late); if(late !== sp && PAGES.includes(late) && v && !v.classList.contains("on")){ YS.last = late; YS.show(late) } });
 })();
