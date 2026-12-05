@@ -134,3 +134,14 @@ const w = document.createElement("span"); w.className = "stepper"; t.before(w);
 const btn = (s, n, l) => { const b = document.createElement("button"); b.type = "button"; b.className = "stp"; b.textContent = s; b.setAttribute("aria-label", l); b.onclick = e => { e.preventDefault(); t.value = Math.max(1, Math.min(200, (+t.value || 1) + n)) }; return b };
 w.append(btn("−", -1, "Fewer travellers"), t, btn("+", 1, "More travellers"));
 })();
+// back button: go back one page at a time (the phone's back button too)
+(() => {
+const stack = []; let going = false, cur = null;
+const seen = () => { const v = document.querySelector("main > .view.on"); const id = v && v.id.slice(2); if(!id || id === cur) return; cur = id;
+  if(going) return; if(MAIN.includes(id)) stack.length = 0;
+  if(stack[stack.length - 1] !== id){ stack.push(id); if(!MAIN.includes(id)) try{ history.pushState({ys: id}, "") }catch(e){} } };
+new MutationObserver(seen).observe(document.querySelector("main"), {subtree: true, attributes: true, attributeFilter: ["class"]}); seen();
+const goBack = () => { if(stack.length > 1) stack.pop(); going = true; try{ YS.show(stack[stack.length - 1] || "home") } finally { setTimeout(() => going = false, 0) } };
+document.getElementById("back").onclick = () => { history.state && history.state.ys ? history.back() : goBack() };
+addEventListener("popstate", () => { if(cur && !MAIN.includes(cur)) goBack() });
+})();
