@@ -87,3 +87,45 @@ document.addEventListener("click", e => { const b = e.target.closest("nav [data-
 // pages added later (like Media) open once everything has loaded
 addEventListener("load", () => { const v = document.getElementById("v-" + late); if(late !== sp && PAGES.includes(late) && v && !v.classList.contains("on")){ YS.last = late; YS.show(late) } });
 })();
+// trip search: no dates in the past, and a − / + travellers stepper
+(() => {
+const {$} = YS, d = $("#hDate"), t = $("#hPpl"); if(!d || !t) return;
+document.head.insertAdjacentHTML("beforeend", `<style id="hSearchCss">
+/* Home trip search: one clean route card */
+#v-home .search{padding:14px!important;gap:12px;border-radius:26px!important}
+#v-home .fields{grid-template-columns:1fr 1fr;gap:10px}
+#v-home .fld{position:relative;border:0!important;margin:0;background:rgba(128,140,150,.10);border-radius:16px;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+#v-home .fld input,#v-home .fld select{display:block;width:100%;margin:2px 0 0;min-height:30px;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;font:700 17px/1.25 "Hind Vadodara",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);outline:0}
+#v-home .fld b{font:700 17px/1.3 "Hind Vadodara",system-ui,sans-serif;letter-spacing:0;text-transform:none;margin-top:2px}
+#hFrom::first-letter{text-transform:uppercase}
+#hFromSub{display:block;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+/* From → To joined, with a dotted route line */
+#v-home .f-from,#v-home .f-to{grid-column:1/-1;padding-left:46px}
+#v-home .f-from{border-radius:18px 18px 4px 4px}
+#v-home .f-to{border-radius:4px 4px 18px 18px;margin-top:-8px}
+#v-home .f-from::before,#v-home .f-to::before{content:"";position:absolute;left:17px;top:20px;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+#v-home .f-from::before{border:3px solid var(--sea)}
+#v-home .f-to::before{background:var(--dune);box-shadow:0 0 0 4px rgba(184,100,58,.22)}
+#v-home .f-from::after{content:"";position:absolute;left:22px;top:38px;bottom:-18px;border-left:2px dotted var(--mute);opacity:.6}
+/* any place in India: one search box with the button inside */
+#hFind{grid-column:1/-1}
+#hFind .row{position:relative;display:block;margin:6px 0 0!important}
+#v-home #hFind input{min-height:44px!important;padding:0 82px 0 38px!important;border-radius:14px!important;border:1.5px solid var(--line)!important;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96A0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 12px 50%/18px no-repeat!important;font:500 15px "Hind Vadodara",system-ui,sans-serif!important}
+#hFind input::placeholder{color:var(--mute);opacity:.8;font-weight:400}
+#v-home #hFind button{position:absolute;right:5px;top:5px;bottom:5px;min-height:0;padding:0 16px;border-radius:10px!important;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;background:var(--sea)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+/* date and a − 2 + travellers stepper */
+#v-home .stepper{display:flex;align-items:center;gap:6px;margin-top:2px}
+#v-home .stepper input{text-align:center;min-width:0;flex:1;-moz-appearance:textfield}
+#v-home .stepper input::-webkit-inner-spin-button,#v-home .stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#v-home .stp{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font:600 20px/1 system-ui,sans-serif;color:var(--sea);background:rgba(128,140,150,.16)!important;border:0!important;box-shadow:none!important}
+#hDate::-webkit-calendar-picker-indicator{opacity:.6}
+@media(prefers-color-scheme:dark){#v-home .fld input,#v-home .fld select,#hDate{color-scheme:dark}#v-home .stp{color:#7FC9C2}}
+#hGo{min-height:54px;border-radius:18px!important;font-size:17px;letter-spacing:.06em}
+</style>`);
+const day = n => { const x = new Date(Date.now() + n*864e5); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0") };
+d.min = day(0); if(!d.value || d.value < d.min) d.value = day(2);
+const f = $("#hFrom").closest(".fld"); f.classList.add("f-from"); $("#hTo").closest(".fld").classList.add("f-to");
+const w = document.createElement("span"); w.className = "stepper"; t.before(w);
+const btn = (s, n, l) => { const b = document.createElement("button"); b.type = "button"; b.className = "stp"; b.textContent = s; b.setAttribute("aria-label", l); b.onclick = e => { e.preventDefault(); t.value = Math.max(1, Math.min(200, (+t.value || 1) + n)) }; return b };
+w.append(btn("−", -1, "Fewer travellers"), t, btn("+", 1, "More travellers"));
+})();
