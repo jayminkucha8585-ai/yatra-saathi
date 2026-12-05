@@ -5,7 +5,6 @@ const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 $("main").insertAdjacentHTML("beforeend", `<section class="view" id="v-passport"></section>`);
 TITLES.passport = "My travel passport";
 const tiles = $("#v-home .tiles");
-if(tiles){ const first = tiles.querySelector("button"); (first || tiles).insertAdjacentHTML(first ? "afterend" : "beforeend", `<button type="button" data-open="passport"><i>${I('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M8.5 10h7M12 6.5c1.2 1 1.2 6 0 7M9 17h6"/>')}</i>Passport</button>`) }
 const byId = id => PLACES.find(p => p.id === id);
 const state = p => (YS.stateOf ? YS.stateOf(p) : "Gujarat");
 const kindOf = p => { const s = `${p.n} ${p.d || ""} ${p.type || ""} ${p.c || ""}`;
