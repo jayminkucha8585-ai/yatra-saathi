@@ -15,7 +15,7 @@ const TILES = [
 const MODES = [["Bus","State bus"],["Train","Train"],["Car","Car"],["Bike","Bike"],["Boat","Boat"]];
 const soon = new Date(Date.now() + 2*864e5).toISOString().slice(0,10);
 $("#v-home").innerHTML = `
-<div class="tiles">${TILES.map(t => `<button type="button" ${t[0] === "fuel" ? 'data-act="fuel"' : `data-open="${t[0]}"`}><i>${I(t[2])}</i>${t[1]}</button>`).join("")}</div>
+<div class="tiles"><button type="button" class="tile-go" data-open="go"><i>${I('<path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/>')}</i><span><b>Navigate</b><small>Live directions</small></span></button>${TILES.map(t => `<button type="button" ${t[0] === "fuel" ? 'data-act="fuel"' : `data-open="${t[0]}"`}><i>${I(t[2])}</i>${t[1]}</button>`).join("")}</div>
 <div class="search">
 <div class="seg" id="hMode">${MODES.map(m => `<button type="button" data-m="${m[0]}" aria-pressed="false">${m[0]}</button>`).join("")}</div>
 <div class="fields">
