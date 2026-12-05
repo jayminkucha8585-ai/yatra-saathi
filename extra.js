@@ -4,7 +4,6 @@ const {$, esc, store, km, toast} = YS;
 const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 $("main").insertAdjacentHTML("beforeend", `<section class="view" id="v-passport"></section>`);
 TITLES.passport = "My travel passport";
-const tiles = $("#v-home .tiles");
 const byId = id => PLACES.find(p => p.id === id);
 const state = p => (YS.stateOf ? YS.stateOf(p) : "Gujarat");
 const kindOf = p => { const s = `${p.n} ${p.d || ""} ${p.type || ""} ${p.c || ""}`;
