@@ -77,3 +77,39 @@ PLACES.push(
   {id:"udv", n:"Udvada", c:"Heritage", type:"heritage", rem:1, lat:20.488, lng:72.871, best:"Oct to Mar", rail:1, d:"Small seaside town and the holiest place for Parsis, home to the Atash Behram fire temple consecrated in 1742. Only Parsis may enter the temple, but the old lanes and Parsi food are open to all.",
    shoot:["Old Parsi houses","Seafront at sunset"]}
 );
+
+// Kutch, Saurashtra, Dang and south Gujarat (added Dec 2026). rem: 1 = hidden gem, ap: 1 = map pin is approximate.
+PLACES.push(
+  {id:"lrk", n:"Little Rann Wild Ass Sanctuary", c:"Wildlife", type:"wildlife", ap:1, lat:23.190, lng:71.800, best:"Oct to Mar", rail:0, d:"One of the last homes of the Indian wild ass (khur), spread over about 4,950 sq km of salt flats, with flamingos, pelicans and sarus cranes in winter. Jeep safaris start from Dasada; the map pin is at nearby Patdi. The Rann floods in the monsoon.",
+   shoot:["Wild ass herd on the salt flat","Sunrise over the Rann"]},
+  {id:"smri", n:"Smritivan Memorial, Bhuj", c:"Monument", type:"heritage", lat:23.242, lng:69.691, best:"Oct to Mar", rail:1, d:"Memorial on Bhujiyo hill for the victims of the 2001 earthquake, opened in 2022, with a museum that has an earthquake simulator, a sunset point and long walking paths.",
+   shoot:["Sunset point over Bhuj","Museum galleries"]},
+  {id:"bhad", n:"Bhadreshwar Jain Temple", c:"Temple", type:"pilgrimage", rem:1, lat:22.912, lng:69.904, best:"Oct to Mar", rail:0, d:"Ancient Jain temple (Vasai) near Mundra on the Kutch coast, renovated by Jagdusha in the 13th century and rebuilt after the 2001 earthquake, with 52 small shrines.",
+   shoot:["White marble shrines","Temple courtyard at sunset"]},
+  {id:"lakt", n:"Lakhota Lake, Jamnagar", c:"Heritage", type:"heritage", lat:22.466, lng:70.065, best:"Nov to Feb", rail:1, d:"Lake in the heart of Jamnagar with the 18th-century Lakhota Fort on an island, built by Jam Ranmal. About 75 kinds of birds visit.",
+   shoot:["Fort reflection at dusk","Birds on the lake"]},
+  {id:"gond", n:"Gondal Naulakha Palace", c:"Heritage", type:"heritage", ap:1, lat:21.970, lng:70.800, best:"Oct to Mar", rail:1, d:"Palace from 1748 in Gondal with a durbar hall of chandeliers and gilt furniture, and a museum of royal silver caskets and toys.",
+   shoot:["Carved stone balcony","Durbar hall chandeliers"]},
+  {id:"khmb", n:"Khambhalida Buddhist Caves", c:"Heritage", type:"heritage", rem:1, lat:21.775, lng:70.708, best:"Oct to Mar", rail:0, d:"Three Buddhist rock-cut caves from the 4th–5th century beside a spring, with Bodhisattva carvings at the gate of the main cave. Found only in 1958.",
+   shoot:["Bodhisattva carvings at the gate","Caves with the hills behind"]},
+  {id:"sakk", n:"Sakkarbaug Zoo, Junagadh", c:"Wildlife", type:"wildlife", lat:21.542, lng:70.465, best:"Oct to Mar", rail:1, d:"Zoo opened in 1863 and India's main breeding centre for Asiatic lions. A good stop with children before Girnar or Gir.",
+   shoot:["Lions in the enclosure","Old zoo gate"]},
+  {id:"wats", n:"Watson Museum, Rajkot", c:"Heritage", type:"heritage", lat:22.300, lng:70.802, best:"All year", rail:1, d:"Museum from 1888 in Rajkot's Jubilee Garden with sculptures, coins, textiles, folk embroidery and Harappan finds.",
+   shoot:["Museum building front","Jubilee Garden"]},
+  {id:"chor", n:"Chorwad Beach", c:"Beach", type:"beach", rem:1, ap:1, lat:21.017, lng:70.233, best:"Oct to Mar", rail:0, d:"Rocky Arabian Sea beach beside the old Chorwad Palace, between Veraval and Porbandar. Waves can be strong, so ask locals before going in the water.",
+   shoot:["Waves on the rocks","Palace by the sea"]},
+  {id:"barda", n:"Barda Wildlife Sanctuary", c:"Wildlife", type:"wildlife", rem:1, ap:1, lat:21.851, lng:69.699, best:"Oct to Mar", rail:0, d:"Hilly forest near Ranavav and Porbandar where Asiatic lions and leopards now live, with the Kileshwar temple inside. Ghumli's Navlakha temple is close by.",
+   shoot:["Barda hills at sunrise","Forest road to Kileshwar"]},
+  {id:"nilb", n:"Nilambag Palace, Bhavnagar", c:"Heritage", type:"heritage", ap:1, lat:21.765, lng:72.150, best:"Oct to Mar", rail:1, d:"Royal palace of Bhavnagar built in 1894 by architect William Emerson, now a heritage hotel on about 10 acres of gardens.",
+   shoot:["Palace front","Garden pathways"]},
+  {id:"vans", n:"Vansda National Park", c:"Wildlife", type:"wildlife", rem:1, lat:20.733, lng:73.467, best:"Jul to Feb", rail:0, d:"Small, thick forest on the Ambika river in Navsari district with leopards, Indian giant squirrels and many birds. Gira waterfall is nearby.",
+   shoot:["Forest trail in mist","Ambika river"]},
+  {id:"purn", n:"Purna Sanctuary (Mahal)", c:"Wildlife", type:"wildlife", rem:1, ap:1, lat:20.910, lng:73.700, best:"Nov to Feb", rail:0, d:"Teak and bamboo forest in the Dang with leopards and four-horned antelope; stay at the Mahal campsite. Best in early winter when the rivers are full.",
+   shoot:["Bamboo forest light","River at Mahal campsite"]},
+  {id:"unai", n:"Unai Hot Springs", c:"Temple", type:"pilgrimage", rem:1, lat:20.760, lng:73.360, best:"All year", rail:0, d:"Temple of Unai Mata (Ushna Amba) with a natural hot-water spring tank where visitors take a dip.",
+   shoot:["Steam over the hot spring","Temple front"]},
+  {id:"dand", n:"Dandi Salt March Memorial", c:"Monument", type:"heritage", lat:20.891, lng:72.800, best:"Oct to Mar", rail:0, d:"National memorial where Gandhiji's 1930 Salt March ended, opened in 2019, with statues of Gandhiji and the marchers, 24 murals and salt pans where you can take home a pinch of salt.",
+   shoot:["Glass cube monument at night","Statues of the marchers"]},
+  {id:"dumas", n:"Dumas Beach, Surat", c:"Beach", type:"beach", lat:21.079, lng:72.715, best:"Oct to Mar", rail:0, d:"City beach about 21 km from Surat with the Dariya Ganesh temple right next to it. Busy on weekend evenings.",
+   shoot:["Sunset on the beach","Evening crowd"]}
+);
