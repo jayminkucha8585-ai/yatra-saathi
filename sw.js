@@ -1,12 +1,16 @@
 // Service worker: opens the app instantly from the phone's storage, then quietly updates in the background.
-const CACHE = "yatra-v51";
-const SHELL = ["./", "index.html", "style.css", "theme.css", "pro.css", "stays.css", "places.js", "places2.js", "app1.js", "app2.js", "app3.js", "app4.js", "photos.js", "t-sos.js", "t-weather.js", "t-translate.js", "t-guide.js", "t-group.js", "t-lang.js", "t-scripts.js", "t-creator.js", "c-core.js", "auth.js", "me.js", "c-connect.js", "c-posts.js", "c-groupreq.js", "c-licence.js", "stays.js", "stay-detail.js", "nav.js", "home.js", "india.css", "india-data.js", "india.js", "photospots.js", "india2.js", "tools.js", "social.js", "trip.js", "extra.js", "help.js", "profile.js", "dates.js", "perms.js", "essoff.js", "route.js", "stats.js", "tripthemes.js", "scenes.js", "fast.js", "transit.js", "explore.js", "journey.js", "go.js", "bubblenav.js", "glass.css", "manifest.webmanifest", "icon.svg",
+const CACHE = "yatra-v52";
+const SHELL = ["./", "index.html", "style.css", "theme.css", "pro.css", "stays.css", "places.js", "places2.js", "app1.js", "app2.js", "app3.js", "app4.js", "photos.js", "t-sos.js", "t-weather.js", "t-translate.js", "t-guide.js", "t-group.js", "t-lang.js", "t-scripts.js", "t-creator.js", "c-core.js", "auth.js", "fly.js", "me.js", "c-connect.js", "c-posts.js", "c-groupreq.js", "c-licence.js", "stays.js", "stay-detail.js", "nav.js", "home.js", "india.css", "india-data.js", "india.js", "photospots.js", "india2.js", "tools.js", "social.js", "trip.js", "extra.js", "help.js", "profile.js", "dates.js", "perms.js", "essoff.js", "route.js", "stats.js", "tripthemes.js", "scenes.js", "fast.js", "transit.js", "explore.js", "journey.js", "go.js", "bubblenav.js", "glass.css", "manifest.webmanifest", "icon.svg",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 // libraries with fixed versions (Leaflet, Firebase, fonts) never change, so keep them
 const LIB = h => h === "unpkg.com" || h === "www.gstatic.com" || h === "fonts.googleapis.com" || h === "fonts.gstatic.com";
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    const get = u => c.add(new Request(u, {cache: "reload"}));
+    await Promise.all(["./", "index.html"].map(get)); // the page itself must arrive
+    await Promise.allSettled(SHELL.slice(2).map(get)); // one slow file must not block the whole update; it is fetched when needed
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== "yatra-tiles" && k !== "yatra-img" && k !== "yatra-data").map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -31,7 +35,8 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const nav = req.mode === "navigate", key = nav ? url.origin + url.pathname : req;
     const hit = await c.match(key, {ignoreSearch: nav});
-    const net = fetch(req).then(res => { if(res.ok) c.put(key, res.clone()); return res }).catch(() => hit);
+    const net = fetch(req).then(async res => { if(res.ok) await c.put(key, res.clone()); return res }).catch(() => hit);
+    if(hit) e.waitUntil(net); // finish saving the newest copy even if the page closes
     return hit || net;
   }));
 });
