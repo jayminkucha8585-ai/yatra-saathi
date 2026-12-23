@@ -15,7 +15,8 @@ const STAGES = [
     ["🎫", "Trains & buses", "Find train and bus options for your route", "transit"],
     ["🛣️", "Along my route", "Food, fuel and stops on the way", "route"]]],
   ["Where to stay", [
-    ["🏨", "Find a stay", "Hotels, hostels and dharamshalas by budget", "stays"]]],
+    ["🏨", "Find a stay", "Hotels, hostels and dharamshalas by budget", "stays"],
+    ["🔎", "Check the booking website", "Find out if it is real before you pay", "check"]]],
   ["At your destination", [
     ["📸", "Photo spots", "The best places for photos nearby", "photos"],
     ["🗣️", "Speak the local language", "Translate and learn useful phrases", "translate"]]],
